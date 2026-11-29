@@ -44,9 +44,9 @@ if file:
 
     cam = gradcam(model, prepare(img))
     c1, c2 = st.columns(2)
-    c1.image(img, caption="Your photo", use_container_width=True)
+    c1.image(img, caption="Your photo", width="stretch")
     c2.image(overlay(img.resize((224, 224)), cam), caption="Where the model looked (Grad-CAM)",
-             use_container_width=True)
+             width="stretch")
 
     st.markdown("**Top 3 guesses**")
     for name, q in preds:
