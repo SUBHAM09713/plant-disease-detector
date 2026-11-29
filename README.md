@@ -1,5 +1,14 @@
 # 🌿 Plant Disease Detector
 
+[![tests](https://github.com/SUBHAM09713/plant-disease-detector/actions/workflows/tests.yml/badge.svg)](https://github.com/SUBHAM09713/plant-disease-detector/actions/workflows/tests.yml)
+
+> **Highlights**
+> - CNN (EfficientNet-B0, transfer learning) that recognises **38 diseases across 14 crops** from one leaf photo
+> - **Grad-CAM** heatmaps show which part of the leaf the model used, to check it looks at the disease, not the background
+> - Leak-free data split (same leaf never in train and test), two-phase fine-tuning, mixed precision, macro-F1 for imbalanced classes
+>
+> **Tech:** Python · PyTorch · torchvision · Hugging Face Datasets · Streamlit · pytest
+
 A deep learning model that identifies **38 plant diseases (and healthy leaves) across 14 crops** from a single leaf photo, and shows a **Grad-CAM heatmap** of where it looked. Includes a Streamlit app: upload a photo, get the diagnosis.
 
 Built with PyTorch (transfer learning on EfficientNet-B0) and the [PlantVillage dataset](https://huggingface.co/datasets/mohanty/PlantVillage) (Mohanty et al., 2016), ~54k images.
