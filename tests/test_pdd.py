@@ -6,7 +6,7 @@ import torch
 from datasets import ClassLabel, Dataset, DatasetDict, Features, Image as HFImage
 from PIL import Image
 
-from src.data import find_columns, make_loaders, pretty_name
+from src.data import build_dataset, find_columns, make_loaders, pretty_name
 from src.gradcam import gradcam, overlay
 from src.model import ARCHS, build_model, set_backbone_trainable
 
@@ -35,6 +35,24 @@ def test_loaders_give_normalised_224_batches():
     assert x.shape == (4, 3, 224, 224) and y.dtype == torch.int64
     assert names == NAMES
     assert len(test_dl.dataset) == 9
+
+
+def test_build_dataset_from_split_files(tmp_path):
+    """Folder name = label; classes sorted; images read lazily from disk."""
+    paths = {"train": [], "test": []}
+    for split, n in (("train", 3), ("test", 1)):
+        for cls in ("Tomato___healthy", "Apple___Black_rot"):
+            for i in range(n):
+                rel = f"raw/color/{cls}/{split}_{i}.JPG"
+                (tmp_path / rel).parent.mkdir(parents=True, exist_ok=True)
+                Image.new("RGB", (32, 32), (i * 40, 90, 10)).save(tmp_path / rel)
+                paths[split].append(rel)
+    ds = build_dataset(tmp_path, paths)
+    assert (len(ds["train"]), len(ds["test"])) == (6, 2)
+    names = ds["train"].features["label"].names
+    assert names == ["Apple___Black_rot", "Tomato___healthy"]
+    row = ds["train"][0]
+    assert names[row["label"]] == "Tomato___healthy" and row["image"].size == (32, 32)
 
 
 @pytest.mark.parametrize("arch", ARCHS)

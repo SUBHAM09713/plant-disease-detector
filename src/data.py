@@ -1,10 +1,16 @@
 """Load PlantVillage from the Hugging Face Hub and turn it into PyTorch DataLoaders.
 
-Dataset: mohanty/PlantVillage ("color" config), ~54k leaf photos, 38 classes
+Dataset: mohanty/PlantVillage (colour images), ~54k leaf photos, 38 classes
 (14 crops, healthy + diseases). Its official 80/20 train/test split keeps all
 photos of the same physical leaf on one side, so the test set has no
 near-duplicates of training images.
+
+The Hub repo is now a loading *script* plus a 2 GB data.zip, which recent
+versions of `datasets` refuse to run. So we download data.zip and the official
+split lists ourselves and build the dataset from the files.
 """
+
+from pathlib import Path
 
 import torch
 from datasets import ClassLabel, Image
@@ -12,7 +18,7 @@ from torch.utils.data import DataLoader
 from torchvision import transforms
 
 DATASET = "mohanty/PlantVillage"
-CONFIG = "color"
+CONFIG = "color"   # which image set to use: color, grayscale or segmented
 IMG_SIZE = 224
 MEAN, STD = [0.485, 0.456, 0.406], [0.229, 0.224, 0.225]   # ImageNet stats
 
@@ -90,9 +96,48 @@ def make_loaders(dsdict, batch_size=64, val_fraction=0.1, subset=None,
     )
 
 
-def load_plantvillage():
-    from datasets import load_dataset
-    return load_dataset(DATASET, CONFIG)
+def build_dataset(root, splits):
+    """Turn {'train': [relative paths], 'test': [...]} into a DatasetDict.
+
+    Each path looks like 'raw/color/<Crop___Condition>/<file>.JPG'; the label is
+    the folder name. Images stay on disk and are decoded lazily.
+    """
+    from datasets import ClassLabel, Dataset, DatasetDict, Features, Image
+    root = Path(root)
+    classes = sorted({Path(p).parent.name for paths in splits.values() for p in paths})
+    index = {c: i for i, c in enumerate(classes)}
+    features = Features({"image": Image(), "label": ClassLabel(names=classes)})
+    return DatasetDict({
+        name: Dataset.from_dict(
+            {"image": [str(root / p) for p in paths],
+             "label": [index[Path(p).parent.name] for p in paths]},
+            features=features)
+        for name, paths in splits.items()})
+
+
+def load_plantvillage(cache_dir=None):
+    """Download PlantVillage (first run only, ~2 GB) and return a DatasetDict."""
+    import zipfile
+    from huggingface_hub import hf_hub_download
+
+    root = Path(cache_dir) if cache_dir else Path.home() / ".cache" / "plantvillage"
+    splits = {}
+    for name in ("train", "test"):
+        path = hf_hub_download(DATASET, f"splits/{CONFIG}_{name}.txt", repo_type="dataset")
+        with open(path, encoding="utf-8") as f:
+            splits[name] = [line.strip() for line in f if line.strip()]
+
+    done = root / ".extracted"
+    if not done.exists():
+        print("Downloading and extracting PlantVillage (first run only) ...")
+        archive = hf_hub_download(DATASET, "data.zip", repo_type="dataset")
+        wanted = set(splits["train"]) | set(splits["test"])
+        with zipfile.ZipFile(archive) as zf:
+            for member in zf.namelist():
+                if member in wanted:
+                    zf.extract(member, root)
+        done.touch()
+    return build_dataset(root, splits)
 
 
 if __name__ == "__main__":
