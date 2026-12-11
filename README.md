@@ -34,15 +34,29 @@ Crop diseases can wipe out a big share of a farmer's harvest, and expert diagnos
 
 ## Results
 
-_Train on Colab (see below), then copy the numbers from `models/metrics.json` here._
+Trained on an RTX 3050 laptop GPU in about 15 minutes (2 epochs head-only + 4 epochs fine-tuning, batch 32). All numbers are on the official **test split: 10,709 images the model never saw**, including no other photo of the same leaf (`models/metrics.json`).
 
 | Model | Test accuracy | Macro F1 |
 |---|---|---|
-| EfficientNet-B0 | – | – |
+| EfficientNet-B0 | **99.42%** | **0.9919** |
 
-Hardest classes and most-confused pairs: _from `metrics.json`_
+![Training curves](assets/training_curves.png)
 
-<!-- Training curves and confusion matrix: add the PNGs from models/ to an assets/ folder and link them here. -->
+**Where it is weakest** (lowest per-class F1):
+
+| Class | F1 |
+|---|---|
+| Corn (maize) - Cercospora leaf spot / Gray leaf spot | 0.939 |
+| Tomato - Early blight | 0.952 |
+| Corn (maize) - Northern Leaf Blight | 0.966 |
+| Potato - healthy | 0.968 |
+| Tomato - Target Spot | 0.969 |
+
+**Most-confused pairs** (true → predicted, count): Tomato early blight → target spot (10), Tomato early blight → late blight (8), Corn gray leaf spot → northern leaf blight (7) and the reverse (6). These are diseases whose leaf spots genuinely look alike, so the errors are the understandable ones.
+
+![Confusion matrix](assets/confusion_matrix.png)
+
+**Read this number with care.** PlantVillage photos are taken one leaf at a time on a plain background in a lab. A model that scores 99% here will do noticeably worse on a phone photo taken in a field, with soil, shadows and several leaves in frame. Testing on field images (for example PlantDoc) is the obvious next step, and the Grad-CAM view in the app is there to check whether the model looks at the leaf or at the background.
 
 ## Train it (Google Colab, free GPU)
 

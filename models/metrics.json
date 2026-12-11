@@ -1,0 +1,57 @@
+{
+  "arch": "efficientnet_b0",
+  "train_images": 39236,
+  "test_images": 10709,
+  "best_val_accuracy": 0.9979,
+  "test_accuracy": 0.9942,
+  "test_macro_F1": 0.9919,
+  "worst_5_classes_F1": [
+    [
+      "Corn (maize) - Cercospora leaf spot Gray leaf spot",
+      0.939
+    ],
+    [
+      "Tomato - Early blight",
+      0.9515
+    ],
+    [
+      "Corn (maize) - Northern Leaf Blight",
+      0.966
+    ],
+    [
+      "Potato - healthy",
+      0.9677
+    ],
+    [
+      "Tomato - Target Spot",
+      0.9694
+    ]
+  ],
+  "most_confused_pairs [true, predicted, count]": [
+    [
+      "Tomato - Early blight",
+      "Tomato - Target Spot",
+      10
+    ],
+    [
+      "Tomato - Early blight",
+      "Tomato - Late blight",
+      8
+    ],
+    [
+      "Corn (maize) - Cercospora leaf spot Gray leaf spot",
+      "Corn (maize) - Northern Leaf Blight",
+      7
+    ],
+    [
+      "Corn (maize) - Northern Leaf Blight",
+      "Corn (maize) - Cercospora leaf spot Gray leaf spot",
+      6
+    ],
+    [
+      "Tomato - Spider mites Two-spotted spider mite",
+      "Tomato - Target Spot",
+      3
+    ]
+  ]
+}
